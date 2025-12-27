@@ -1,0 +1,82 @@
+@using QuanLySinhVien.Models;
+@using PagedList.Core.Mvc;
+@model PagedList.Core.IPagedList<tblCourseRegistration>
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<main id="main" class="main">
+    <div class="pagetitle">
+        <h1>Danh sách đăng ký lớp học phần</h1>
+        <div class="row">
+            <div class="col-4">
+                <a type="button" class="btn btn-success" asp-area="Admin" asp-controller="CourseRegistration" asp-action="Create">
+                <i class="bi bi-file-earmark-text me-1"></i>Thêm lớp học phần</a>
+            </div>
+            <div class="col-8">
+                <div>
+                    <ul class="pagination float-end">
+                        <pager class="pager-container" options="@PagedListRenderOptions.Bootstrap4PageNumbersOnly"
+                        list="@Model"></pager>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <section class="section dashboard">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card recent-sales overflow-auto">
+                        <div class="card-body mt-4">
+                            <table class="table table-borderless datatable">
+                                <thead>
+                                    <tr>
+                                        <th class="col-2 text-center">#</th>
+                                        <th class="col-2 text-center">Mã sinh viên</th>
+                                        <th class="col-3 text-center">Mã lớp học phần</th>
+                                        <th class="col-1 text-center">Chức năng</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td class="text-center" scope="row">@item.CourseRegistrationID</td>
+                                            <td class="text-center text-primary" scope="row">
+                                                <a asp-controller="CourseRegistration" asp-route-id="@item.CourseRegistrationID"
+                                                    >@item.Student?.StudentCode</a>
+                                            </td>
+
+                                            <td class="text-center" scope="row">
+                                                <a asp-controller="CourseRegistration" asp-route-id="@item.CourseRegistrationID"
+                                                    >@item.CourseClass?.CourseClassCode</a>
+                                            </td>
+
+                                            <td class="text-center" scope="row">
+                                                <a asp-area="Admin" asp-controller="CourseRegistration" asp-action="Edit"
+                                                asp-route-id="@item.CourseRegistrationID" class="btn btn-primary btn-sm"
+                                                title="Edit the menu"><i class="bi bi-pencil"></i></a>
+
+                                                <a asp-area="Admin" asp-controller="CourseRegistration" asp-action="Delete"
+                                                asp-route-id="@item.CourseRegistrationID" class="btn btn-danger btn-sm"
+                                                title="Delete the menu"><i class="bi bi-trash"></i></a>
+
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+
+
+
+
+
+

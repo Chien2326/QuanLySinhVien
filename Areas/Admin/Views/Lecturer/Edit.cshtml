@@ -1,0 +1,104 @@
+@using QuanLySinhVien.Utilities
+@model QuanLySinhVien.Models.tblLecturer
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<main id="main" class="main">
+    <div class="pagetitle">
+        <h2>Thêm giảng viên</h2>
+    </div>
+    <div class="container shadow p-5">
+        <form method="Post" asp-action="Edit">
+            <div class="form-row">
+
+                <input type="text" class="form-control" asp-for="LecturerID" type="hidden"/>
+
+                <div class="form-group col-md-6 mb-3">
+                        <label class="control-label">Họ và tên</label>
+                        <input asp-for="FullName" class="form-control" />
+                        <span asp-validation-for="FullName" class="text-danger mb-4"></span>
+                </div>
+
+                <div class="form-group col-md-6 mb-3">
+                        <input asp-for="DateOfBirth" type="date" class="form-control" lang="vi" />
+                </div>
+
+                <div class="form-group col-md-6 mb-3">
+                        <label class="control-label">Học vị</label>
+                        <input asp-for="Degree" class="form-control" />
+                        <span asp-validation-for="Degree" class="text-danger mb-4"></span>
+                </div>
+
+                <div class="form-group col-md-6 mb-3">
+                        <label class="control-label">Chức vụ</label>
+                        <input asp-for="Position" class="form-control" />
+                        <span asp-validation-for="Position" class="text-danger mb-4"></span>
+                </div>         
+
+                @* <div class="form-group col-md-6 mb-3">
+                    <label class="control-label">
+                        Ảnh giảng viên
+                    </label>
+                    <div class="input-group mb-3">
+                        <div class="input-group-prepend">
+                            <button class="btn btn-success" type="button" onclick="openDialog()">Chọn ảnh</button>
+                        </div>
+                        <input type="text" class="form-control" asp-for="LecturerImg" id="file_input"
+                            aria-describedby="button-addon2">
+                    </div>
+                </div> *@
+
+                <div class="form-group col-md-6 mb-3">
+                        <label class="control-label">Địa chỉ</label>
+                        <input asp-for="Address" class="form-control" />
+                        <span asp-validation-for="Address" class="text-danger mb-4"></span>
+                </div>         
+
+                <div class="form-group col-md-6 mb-3">
+                        <label class="control-label">Email</label>
+                        <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger mb-4"></span>
+                </div>     
+
+                <div class="form-group col-md-6 mb-3">
+                        <label class="control-label">CCCD</label>
+                        <input asp-for="CitizenID" class="form-control" />
+                        <span asp-validation-for="CitizenID" class="text-danger mb-4"></span>
+                </div>         
+
+                <div class="form-group col-md-6 mb-3">
+                    <label>Tên khoa</label>
+                    <select asp-for="FacultyID" class="form-control"
+                            asp-items="@(new SelectList(ViewBag.fcList, "Value", "Text"))" id="FacultyID">
+                    </select>
+                </div> 
+
+                <div class="form-group col-md-6 mb-3">
+                    <label>Giới tính</label>
+                    <select asp-for="Gender" class="form-control"
+                            asp-items="@(new SelectList(ViewBag.gdList, "Value", "Text"))" id="Gender">
+                    </select>
+                </div>  
+
+                <div class="form-group">
+                    <label>
+                        @Html.CheckBox("IsActive", false)
+                        Visible
+                    </label>
+                </div>
+
+                <div class="form-group mt-5">
+                    <button type="submit" value="Lecturer" class="btn btn-primary" asp-action="Edit"
+                    onclick="return checkValue()">Lưu thông tin</button>
+                </div>
+
+        </form>
+    </div>
+</main>
+
+@{
+    var summerNote = new QuanLySinhVien.Areas.Admin.Models.SummerNote("#Contents");
+    <partial name="_SummerNote" model="summerNote" />
+}

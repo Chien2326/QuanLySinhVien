@@ -1,0 +1,80 @@
+@using QuanLySinhVien.Utilities
+@model QuanLySinhVien.Models.tblCourseClass
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<main id="main" class="main">
+    <div class="pagetitle">
+        <h2>Thêm lớp học phần</h2>
+    </div>
+    <div class="container shadow p-5">
+        <form method="Post" asp-action="Edit">
+            <div class="form-row">
+
+                <input type="text" class="form-control" asp-for="CourseClassID" type="hidden"></input>
+                <div class="form-group col-md-6 mb-3">
+                        <label class="control-label">Mã lớp học phần</label>
+                        <input asp-for="CourseClassCode" class="form-control" />
+                        <span asp-validation-for="CourseClassCode" class="text-danger mb-4"></span>
+                </div>
+
+                <div class="form-group col-md-6 mb-3">
+                    <label>Tên học phần</label>
+                    <select asp-for="CourseID" class="form-control"
+                            asp-items="@(new SelectList(ViewBag.csList, "Value", "Text"))" id="CourseID">
+                    </select>
+                </div>      
+
+                <div class="form-group col-md-6 mb-3">
+                    <label>Tên giảng viên</label>
+                    <select asp-for="LecturerID" class="form-control"
+                            asp-items="@(new SelectList(ViewBag.ltList, "Value", "Text"))" id="LecturerID">
+                    </select>
+                </div>               
+
+                <div class="form-group col-md-6 mb-3">
+                        <label class="control-label">Phòng học</label>
+                        <input asp-for="Room" class="form-control" />
+                        <span asp-validation-for="Room" class="text-danger mb-4"></span>
+                </div>
+
+                <div class="form-group col-md-6 mb-3">
+                        <label class="control-label">Học kỳ</label>
+                        <input asp-for="Semester" class="form-control" />
+                        <span asp-validation-for="Semester" class="text-danger mb-4"></span>
+                </div>
+
+                <div class="form-group col-md-6 mb-3">
+                        <label class="control-label">Năm học</label>
+                        <input asp-for="AcademicYear" class="form-control" />
+                        <span asp-validation-for="AcademicYear" class="text-danger mb-4"></span>
+                </div>
+
+                <div class="form-group col-md-6 mb-3">
+                        <label class="control-label">Lịch học</label>
+                        <input asp-for="Schedule" class="form-control" />
+                        <span asp-validation-for="Schedule" class="text-danger mb-4"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        @Html.CheckBox("IsActive", false)
+                        Visible
+                    </label>
+                </div>
+
+                <div class="form-group mt-5">
+                    <button type="submit" value="CourseClass" class="btn btn-primary" asp-action="Edit"
+                    onclick="return checkValue()">Lưu thông tin</button>
+                </div>
+
+        </form>
+    </div>
+</main>
+
+@{
+    var summerNote = new QuanLySinhVien.Areas.Admin.Models.SummerNote("#Contents");
+    <partial name="_SummerNote" model="summerNote" />
+}

@@ -1,0 +1,85 @@
+@using QuanLySinhVien.Models;
+@using PagedList.Core.Mvc;
+@model PagedList.Core.IPagedList<tblLecturer>
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<main id="main" class="main">
+    <div class="pagetitle">
+        <h1>Danh sách giảng viên</h1>
+        <div class="row">
+            <div class="col-4">
+                <a type="button" class="btn btn-success" asp-area="Admin" asp-controller="Lecturer" asp-action="Create">
+                <i class="bi bi-file-earmark-text me-1"></i>Thêm giảng viên</a>
+            </div>
+            <div class="col-8">
+                <div>
+                    <ul class="pagination float-end">
+                        <pager class="pager-container" options="@PagedListRenderOptions.Bootstrap4PageNumbersOnly"
+                        list="@Model"></pager>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <section class="section dashboard">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card recent-sales overflow-auto">
+                        <div class="card-body mt-4">
+                            <table class="table table-borderless datatable">
+                                <thead>
+                                    <tr>
+                                        <th class="col-1 text-center">Mã giảng viên</th>
+                                        <th class="col-2 text-center">Họ và tên</th>
+                                        <th class="col-2 text-center">Học vị</th>
+                                        <th class="col-2 text-center">Thuộc khoa</th>
+                                        <th class="col-2 text-center">Chức vụ</th>
+                                        @* <th class="col-2 text-center">Hình ảnh</th> *@
+                                        <th class="col-1 text-center">Chức năng</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td class="text-center" scope="row">@item.LecturerID</td>
+                                            <td class="text-center text-primary" scope="row">@item.FullName</td>
+                                            <td class="text-center text-primary" scope="row">@item.Degree</td>
+                                            <td class="text-center text-primary" scope="row">
+                                                <a asp-controller="Lecturer" asp-route-id="@item.LecturerID"
+                                                    >@item.Faculty?.FacultyName</a>
+                                            </td>
+                                            <td class="text-center text-primary" scope="row">@item.Position</td>
+                                            @* <td class="text-center text-primary" scope="row">
+                                                <a asp-controller="Lecturer" asp-route-id="@item.LecturerID"
+                                                    class="text-primary"> <img src="@item.LecturerImg" style="width: 100px; height:auto; border-radius:8px;"/> </a>
+                                            </td> *@
+                                            <td class="text-center" scope="row">
+                                                <a asp-area="Admin" asp-controller="Lecturer" asp-action="Edit"
+                                                asp-route-id="@item.LecturerID" class="btn btn-primary btn-sm"
+                                                title="Edit the menu"><i class="bi bi-pencil"></i></a>
+
+                                                <a asp-area="Admin" asp-controller="Lecturer" asp-action="Delete"
+                                                asp-route-id="@item.LecturerID" class="btn btn-danger btn-sm"
+                                                title="Delete the menu"><i class="bi bi-trash"></i></a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+
+
+
+
+
+

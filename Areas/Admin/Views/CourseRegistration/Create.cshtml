@@ -1,0 +1,49 @@
+@using QuanLySinhVien.Utilities
+@model QuanLySinhVien.Models.tblCourseRegistration
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<main id="main" class="main">
+    <div class="pagetitle">
+        <h2>Đăng ký lớp học phần</h2>
+    </div>
+    <div class="container shadow p-5">
+        <form method="Post" asp-action="Create">
+            <div class="form-row">
+
+                <div class="form-group col-md-6 mb-3">
+                    <label>Mã sinh viên</label>
+                    <select asp-for="StudentID" class="form-control"
+                            asp-items="@(new SelectList(ViewBag.stList, "Value", "Text"))" id="StudentID">
+                    </select>
+                </div>      
+
+                <div class="form-group col-md-6 mb-3">
+                    <label>Mã lớp học phần</label>
+                    <select asp-for="CourseClassID" class="form-control"
+                            asp-items="@(new SelectList(ViewBag.csclList, "Value", "Text"))" id="CourseClassID">
+                    </select>
+                </div>     
+
+                <div class="form-group">
+                    <label>
+                        @Html.CheckBox("IsActive", false)
+                        Visible
+                    </label>
+                </div>
+
+                <div class="form-group mt-5">
+                    <button type="submit" value="CourseRegistration" class="btn btn-primary" asp-action="Create"
+                    onclick="return checkValue()">Lưu thông tin</button>
+                </div>
+
+        </form>
+    </div>
+</main>
+
+@{
+    var summerNote = new QuanLySinhVien.Areas.Admin.Models.SummerNote("#Contents");
+    <partial name="_SummerNote" model="summerNote" />
+}

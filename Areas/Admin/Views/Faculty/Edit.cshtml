@@ -1,0 +1,50 @@
+@using QuanLySinhVien.Utilities
+@model QuanLySinhVien.Models.tblFaculty
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<main id="main" class="main">
+    <div class="pagetitle">
+        <h2>Chỉnh sửa khoa</h2>
+    </div>
+    <div class="container shadow p-5">
+        <form method="Post" asp-action="Edit">
+            <div class="form-row">
+
+                <input type="text" class="form-control" asp-for="FacultyID" type="hidden"/>
+
+                <div class="form-group col-md-6 mb-3">
+                        <label class="control-label">Tên khoa</label>
+                        <input asp-for="FacultyName" class="form-control" />
+                        <span asp-validation-for="FacultyName" class="text-danger mb-4"></span>
+                </div>
+                <div class="form-group col-md-6 mb-3">
+                        <label class="control-label">Ngày thành lập</label>
+                        <input asp-for="EstYear" type="date" class="form-control" lang="vi" />
+                </div>
+                <div class="form-group col-md-6 mb-3">
+                    <label class="control-label">Đường dẫn</label>
+                    <input asp-for="Link" class="form-control" />
+                    <span asp-validation-for="Link" class="text-danger mb-4"></span>
+                </div>
+                <div class="form-group">
+                    <label>
+                        @Html.CheckBox("IsActive", false)
+                        Visible
+                    </label>
+                </div>
+
+                <div class="form-group mt-5">
+                    <button type="submit" value="Edit" class="btn btn-primary" asp-action="Edit"
+                    onclick="return checkValue()">Lưu thông tin</button>
+                </div>
+        </form>
+    </div>
+</main>
+
+@{
+    var summerNote = new QuanLySinhVien.Areas.Admin.Models.SummerNote("#Contents");
+    <partial name="_SummerNote" model="summerNote" />
+}

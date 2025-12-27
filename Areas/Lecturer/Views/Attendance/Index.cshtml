@@ -1,0 +1,147 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Quản lý Điểm danh";
+    Layout = "~/Areas/Lecturer/Views/Shared/_LayoutLecturer.cshtml";
+}
+
+<main id="main" class="main">
+    <div class="pagetitle">
+        <h1><i class="bi bi-calendar-check"></i> Điểm danh</h1>
+    </div>
+
+    <section class="section dashboard">
+        <div class="card">
+            <div class="card-body pt-3">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label for="ddlSemesterYear" class="form-label">Học kỳ:</label>
+                        <select id="ddlSemesterYear" class="form-select" asp-items="@ViewBag.SemesterYears">
+                            <option value="">Chọn Học kỳ</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="ddlCourseClass" class="form-label">Lớp học phần:</label>
+                        <select id="ddlCourseClass" class="form-select" disabled>
+                            <option value="">Chọn Lớp học phần</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="ddlSession" class="form-label">Buổi:</label>
+                        <select id="ddlSession" class="form-select" disabled>
+                            <option value="">Chọn Buổi</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label for="txtSessionDate" class="form-label">Thời gian:</label>
+                        <input type="text" id="txtSessionDate" class="form-control" readonly />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+        }
+
+        <div id="attendanceFormContainer">
+            </div>
+
+    </section>
+</main>
+
+@section Scripts {
+    <script>
+        // Hàm tải Lớp học phần
+        function loadCourseClasses(semesterYear) {
+            $('#ddlCourseClass').empty().append('<option value="">Đang tải...</option>').prop('disabled', true);
+            $('#ddlSession').empty().append('<option value="">Chọn Buổi</option>').prop('disabled', true);
+            $('#txtSessionDate').val('');
+            $('#attendanceFormContainer').empty();
+            
+            if (semesterYear) {
+                var parts = semesterYear.split('|');
+                var semester = parts[0];
+                var academicYear = parts[1];
+
+                $.get('@Url.Action("GetCourseClasses", "Attendance")', { semester: semester, academicYear: academicYear }, function (data) {
+                    $('#ddlCourseClass').empty().append('<option value="">Chọn Lớp học phần</option>');
+                    $.each(data, function (i, item) {
+                        $('#ddlCourseClass').append($('<option>', {
+                            value: item.id,
+                            text: item.name
+                        }));
+                    });
+                    $('#ddlCourseClass').prop('disabled', false);
+                });
+            } else {
+                 $('#ddlCourseClass').empty().append('<option value="">Chọn Lớp học phần</option>');
+            }
+        }
+
+        function loadSessions(courseClassId) {
+            $('#ddlSession').empty().append('<option value="">Đang tải...</option>').prop('disabled', true);
+            $('#txtSessionDate').val('');
+            $('#attendanceFormContainer').empty();
+
+            if (courseClassId) {
+                $.get('@Url.Action("GetSessionsByCourseClass", "Attendance")', { courseClassId: courseClassId }, function (data) {
+                    $('#ddlSession').empty().append('<option value="">Chọn Buổi</option>');
+                    $.each(data, function (i, item) {
+                        $('#ddlSession').append($('<option>', {
+                            value: item.id,
+                            text: item.name,
+                            'data-date': item.date
+                        }));
+                    });
+                    $('#ddlSession').prop('disabled', false);
+                });
+            } else {
+                $('#ddlSession').empty().append('<option value="">Chọn Buổi</option>');
+            }
+        }
+
+        function loadAttendanceForm(sessionId) {
+            $('#attendanceFormContainer').empty().html('<p class="text-center">Đang tải form điểm danh...</p>');
+
+            if (sessionId) {
+                $.get('@Url.Action("GetAttendanceForm", "Attendance")', { sessionId: sessionId }, function (data) {
+                    $('#attendanceFormContainer').html(data);
+                });
+            } else {
+                 $('#attendanceFormContainer').empty();
+            }
+        }
+        
+        $('#ddlSemesterYear').change(function () {
+            var selectedSemesterYear = $(this).val();
+            loadCourseClasses(selectedSemesterYear);
+        });
+
+        $('#ddlCourseClass').change(function () {
+            var selectedCourseClassId = $(this).val();
+            loadSessions(selectedCourseClassId);
+        });
+
+        $('#ddlSession').change(function () {
+            var selectedSessionId = $(this).val();
+            var selectedDate = $(this).find(':selected').data('date');
+            
+            $('#txtSessionDate').val(selectedDate);
+            loadAttendanceForm(selectedSessionId);
+        });
+        
+         function confirmDeleteAttendance(sessionId, sessionOrder) {
+        if (confirm(`Bạn có chắc chắn muốn HỦY TẤT CẢ bản ghi điểm danh cho Buổi ${sessionOrder} này không? Thao tác này sẽ xóa dữ liệu đã lưu!`)) {
+           
+            window.location.href = '@Url.Action("DeleteAllAttendance", "Attendance")' + `?sessionId=${sessionId}`;
+        }
+    }
+    </script>
+}

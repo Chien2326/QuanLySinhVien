@@ -1,0 +1,204 @@
+<main id="main" class="main">
+    <div class="container py-4">
+        <h2 class="mb-3">Quản lý điểm</h2>
+
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <label class="form-label">Năm học - Học kỳ</label>
+                <select id="select-semester" class="form-select">
+                    <option selected>Chọn học kỳ</option>
+                    @foreach (var item in ViewBag.Semesters)
+                    {
+                        <option value="@($"{item.AcademicYear}|{item.Semester}")">
+                            @item.AcademicYear - Học kỳ @item.Semester
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-8">
+                <label class="form-label">Lớp học phần</label>
+                <select id="select-class" class="form-select">
+                    <option value="">Chọn...</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="weight-section" class="row g-3 mt-3 d-none">
+            <h5>Trọng số</h5>
+            <div class="col-md-3">
+                <label>TX</label>
+                <input id="w-tx" type="number" class="form-control" step="0.01" min="0" max="1">
+            </div>
+
+            <div class="col-md-3">
+                <label>GK</label>
+                <input id="w-gk" type="number" class="form-control" step="0.01" min="0" max="1">
+            </div>
+
+            <div class="col-md-3">
+                <label>QT</label>
+                <input id="w-qt" type="number" class="form-control" step="0.01" min="0" max="1">
+            </div>
+
+            <div class="col-md-3">
+                <label>CK</label>
+                <input id="w-ck" type="number" class="form-control" step="0.01" min="0" max="1">
+            </div>
+        </div>
+
+        <table class="table table-bordered mt-4 d-none" id="score-table">
+            <thead class="table-light">
+                <tr>
+                    <th class="text-center">STT</th>
+                    <th class="text-center">Mã SV</th>
+                    <th class="text-center">Họ tên</th>
+                    <th class="text-center">TX</th>
+                    <th class="text-center">GK</th>
+                    <th class="text-center">QT</th>
+                    <th class="text-center">CK</th>
+                    <th class="text-center">Tổng</th>
+                </tr>
+            </thead>
+            <tbody id="score-body"></tbody>
+        </table>
+
+        <button id="btn-save" class="btn btn-primary mt-3 d-none">
+            Lưu điểm
+        </button>
+    </div>
+</main>
+
+@section Scripts {
+<script>
+    let courseClassID = 0;
+
+    $("#select-semester").change(function () {
+        const value = $(this).val();
+        if (value === "Chọn...") return;
+
+        const parts = value.split("|");
+        const academicYear = parts[0];
+        const semester = parseInt(parts[1]);
+
+        $.get("/Admin/Score/GetCourseClass",
+            { academicYear, semester },
+            function (data) {
+                $("#select-class").empty().append(`<option>Chọn...</option>`);
+                data.forEach(item => {
+                    $("#select-class").append(
+                        `<option value="${item.courseClassID}">
+                            ${item.courseClassCode} - ${item.courseName}
+                        </option>`);
+                });
+            });
+    });
+
+    $("#select-class").change(function () {
+        courseClassID = $(this).val();
+
+        $("#weight-section").addClass("d-none");
+        $("#score-table").addClass("d-none");
+        $("#btn-save").addClass("d-none");
+
+        if (!courseClassID) {
+            console.log("Đã chọn 'Chọn...', các bảng đã được ẩn đi.");
+            return; 
+        }
+        console.log("Đã chọn lớp: " + courseClassID + ", đang gọi AJAX...");
+        
+        
+        $.get("/Admin/Score/GetClassData",
+            { courseClassID: courseClassID },
+            function (res) {
+
+                if (!res || res.students.length === 0) {
+                    console.error("Phản hồi không hợp lệ hoặc không có sinh viên.");
+                    return;
+                }
+
+                $("#weight-section").removeClass("d-none");
+                $("#score-table").removeClass("d-none");
+                $("#btn-save").removeClass("d-none");
+                console.log("Đã hiển thị bảng trọng số và bảng điểm sau khi có dữ liệu.");
+
+                loadStudentRows(res.students);
+            })
+        .fail(function(jqXHR, textStatus, errorThrown) {
+            
+            console.error("Lỗi AJAX khi tải dữ liệu:", errorThrown);
+        });
+    });
+
+    function loadStudentRows(list) {
+        let html = "";
+        let index = 1;
+
+        list.forEach(sv => {
+            html += `
+                <tr data-id="${sv.enrollmentID}">
+                    <td>${index++}</td>
+                    <td>${sv.studentCode}</td>
+                    <td>${sv.fullName}</td>
+                    <td><input class="form-control score tx" type="number" min="0" max="10" step="0.1" value="${sv.regularScore}"></td>
+                    <td><input class="form-control score gk" type="number" min="0" max="10" step="0.1" value="${sv.midtermScore}"></td>
+                    <td class="qt">${sv.processScore}</td>
+                    <td><input class="form-control score ck" type="number" min="0" max="10" step="0.1" value="${sv.finalScore}"></td>
+                    <td class="total">${sv.totalScore}</td>
+                </tr>
+            `;
+        });
+
+        $("#score-body").html(html);
+
+        $(".score").on("input", function () {
+            calculateAll();
+        });
+
+        calculateAll();
+    }
+
+    function calculateAll() {
+        const wTX = parseFloat($("#w-tx").val());
+        const wGK = parseFloat($("#w-gk").val());
+        const wQT = parseFloat($("#w-qt").val());
+        const wCK = parseFloat($("#w-ck").val());
+
+        $("#score-body tr").each(function () {
+            const tx = parseFloat($(this).find(".tx").val()) || 0;
+            const gk = parseFloat($(this).find(".gk").val()) || 0;
+            const ck = parseFloat($(this).find(".ck").val()) || 0;
+
+            const qt = (tx * wTX + gk * wGK).toFixed(2);
+            const total = (qt * wQT + ck * wCK).toFixed(2);
+
+            $(this).find(".qt").text(qt);
+            $(this).find(".total").text(total);
+        });
+    }
+
+    $("#btn-save").click(function () {
+        let data = [];
+
+        $("#score-body tr").each(function () {
+            data.push({
+                enrollmentID: parseInt($(this).data("id")),
+                regularScore: parseFloat($(this).find(".tx").val()),
+                midtermScore: parseFloat($(this).find(".gk").val()),
+                finalScore: parseFloat($(this).find(".ck").val()),
+                processScore: parseFloat($(this).find(".qt").text()),
+                totalScore: parseFloat($(this).find(".total").text())
+            });
+        });
+
+        $.ajax({
+            url: "/Admin/Score/SaveScores",
+            method: "POST",
+            contentType: "application/json",
+            data: JSON.stringify(data),
+            success: function (res) {
+                alert(res.message);
+            }
+        });
+    });
+</script>
+}

@@ -1,0 +1,81 @@
+@using QuanLySinhVien.Models;
+@using PagedList.Core.Mvc;
+@model PagedList.Core.IPagedList<tblDepartment>
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<main id="main" class="main">
+    <div class="pagetitle">
+        <h1>Danh sách bộ môn</h1>
+        <div class="row">
+            <div class="col-4">
+                <a type="button" class="btn btn-success" asp-area="Admin" asp-controller="Department" asp-action="Create">
+                <i class="bi bi-file-earmark-text me-1"></i>Thêm bộ môn</a>
+            </div>
+            <div class="col-8">
+                <div>
+                    <ul class="pagination float-end">
+                        <pager class="pager-container" options="@PagedListRenderOptions.Bootstrap4PageNumbersOnly"
+                        list="@Model"></pager>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <section class="section dashboard">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card recent-sales overflow-auto">
+                        <div class="card-body mt-4">
+                            <table class="table table-borderless datatable">
+                                <thead>
+                                    <tr>
+                                        <th class="col-2 text-center">#</th>
+                                        <th class="col-2 text-center">Tên bộ môn</th>
+                                        <th class="col-3 text-center">Trưởng bộ môn</th>
+                                        <th class="col-3 text-center">Thuộc khoa</th>
+                                        <th class="col-2 text-center">Chức năng</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td class="text-center" scope="row">@item.DepartmentID</td>
+                                            <td class="text-center" scope="row">@item.DepartmentName</td>
+                                            <td class="text-center text-primary" scope="row">
+                                                <a asp-controller="Department" asp-route-id="@item.DepartmentID"
+                                                    class="text-primary">@item.Lecturer?.FullName</a>
+                                            </td>
+                                            <td class="text-center text-primary" scope="row">
+                                                <a asp-controller="Department" asp-route-id="@item.DepartmentID"
+                                                    class="text-primary">@item.Faculty?.FacultyName</a>
+                                            </td>
+                                            <td class="text-center" scope="row">
+                                                <a asp-area="Admin" asp-controller="Department" asp-action="Edit"
+                                                asp-route-id="@item.DepartmentID" class="btn btn-primary btn-sm"
+                                                title="Edit the menu"><i class="bi bi-pencil"></i></a>
+
+                                                <a asp-area="Admin" asp-controller="Department" asp-action="Delete"
+                                                asp-route-id="@item.DepartmentID" class="btn btn-danger btn-sm"
+                                                title="Delete the menu"><i class="bi bi-trash"></i></a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+
+
+
+
+
+

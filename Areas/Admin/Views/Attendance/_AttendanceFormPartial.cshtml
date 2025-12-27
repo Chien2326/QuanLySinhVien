@@ -1,0 +1,106 @@
+@model QuanLySinhVien.ViewModels.AttendanceViewModel
+
+@if (Model == null)
+{
+    <div class="alert alert-warning">Không tìm thấy thông tin Buổi học.</div>
+}
+else
+{
+    <form asp-action="SaveAttendance" method="post">
+        <input type="hidden" asp-for="SessionID" />
+        <input type="hidden" asp-for="CourseClassName" />
+        <input type="hidden" asp-for="SessionOrder" />
+
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Điểm danh Lớp: @Model.CourseClassName (Buổi @Model.SessionOrder)</h5>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th class="text-center" style="width: 50px;">STT</th>
+                                <th class="text-center">Họ và Tên</th>
+                                <th class="text-center">Mã sinh viên</th>
+                                <th class="text-center" style="width: 250px;">Trạng thái</th>
+                                <th class="text-center" style="width: 150px;">Ghi chú</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.Records.Count; i++)
+                            {
+                                <tr>
+                                    <td class="text-center">@(i + 1)</td>
+                                    <td class="text-center">
+                                        @Model.Records[i].FullName
+                                        <input type="hidden" asp-for="Records[i].EnrollmentID" />
+                                        <input type="hidden" asp-for="Records[i].AttendanceID" />
+                                    </td>
+                                    <td class="text-center">@Model.Records[i].StudentCode</td>
+                                    <td class="text-center">
+                                        <div class="d-flex justify-content-center">
+                                            
+                                            <div class='form-check form-check-inline mx-2'>
+                                                <input class='form-check-input' type='radio' 
+                                                    name='Records[@i].Status' 
+                                                    id='status_@(i)_CM' 
+                                                    value='CM' 
+                                                    @(Model.Records[i].Status == "CM" ? "checked" : "")>
+                                                <label class='form-check-label' for='status_@(i)_CM'>CM</label>
+                                            </div>
+
+                                            <div class='form-check form-check-inline mx-2'>
+                                                <input class='form-check-input' type='radio' 
+                                                    name='Records[@i].Status' 
+                                                    id='status_@(i)_M' 
+                                                    value='M' 
+                                                    @(Model.Records[i].Status == "M" ? "checked" : "")>
+                                                <label class='form-check-label' for='status_@(i)_M'>M</label>
+                                            </div>
+                                            
+                                            <div class='form-check form-check-inline mx-2'>
+                                                <input class='form-check-input' type='radio' 
+                                                    name='Records[@i].Status' 
+                                                    id='status_@(i)_CP' 
+                                                    value='CP' 
+                                                    @(Model.Records[i].Status == "CP" ? "checked" : "")>
+                                                <label class='form-check-label' for='status_@(i)_CP'>CP</label>
+                                            </div>
+                                            
+                                            <div class='form-check form-check-inline mx-2'>
+                                                <input class='form-check-input' type='radio' 
+                                                    name='Records[@i].Status' 
+                                                    id='status_@(i)_KP' 
+                                                    value='KP' 
+                                                    @(Model.Records[i].Status == "KP" ? "checked" : "")>
+                                                <label class='form-check-label' for='status_@(i)_KP'>KP</label>
+                                            </div>
+
+                                        </div>
+                                    </td>
+                                    <td>
+                                       <input type="text" 
+                                        asp-for="Records[i].Note" 
+                                        class="form-control form-control-sm" 
+                                        placeholder="Ghi chú (Tùy chọn)" 
+                                        value="@Model.Records[i].Note" />
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="d-flex justify-content-end mt-3">
+                    <a href="#" onclick="confirmDeleteAttendance(@Model.SessionID, '@Model.SessionOrder')" class="btn btn-danger me-2">
+                        <i class="bi bi-trash me-1"></i> Hủy Điểm danh
+                    </a>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-save me-1"></i> Lưu Điểm danh
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </form>
+    
+}
